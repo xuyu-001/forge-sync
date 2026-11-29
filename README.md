@@ -1,8 +1,8 @@
-# Forge Sync · GitHub ↔ Gitea 双向同步
+# forge-sync（GitHub与自建Git双向同步）
 
 在自己的 Linux 服务器上定时同步两个个人账号的仓库和讨论。两边都可以提交代码、编辑 Issue、PR 正文和评论；程序按持久化的对象映射回写修改，同一字段同时修改时保留两边内容并报告冲突。
 
-这是从实际服务器运行脚本整理的 **0.1.0 版本**。使用 Python 3.11+、Git、Git LFS、curl 和 systemd；只需要一个同步进程，不需要数据库或 webhook 公网入口。MIT 许可。
+这是从实际服务器运行脚本整理的 **0.2.0 版本**。使用 Python 3.11+、Git、Git LFS、curl 和 systemd；只需要一个同步进程，不需要数据库或 webhook 公网入口。MIT 许可。
 
 ## 同步范围
 
@@ -13,6 +13,7 @@
 | Git LFS | 推送引用前迁移相关历史中的 LFS 对象 |
 | 已发布的 Release | 按标签配对，同步标题、正文和预发布标志；双边修改冲突保留 |
 | 发行附件 | 缺失时复制，下载后校验大小和 SHA-256；同名不同内容报告冲突 |
+| 旧仓库 Release 合并 | 通过清单导入历史版本、说明和附件；校验原代码对应标签，附件冲突保留两份，支持中断后重跑 |
 | Issue | 创建、标题、正文、关闭和重开；两边都能编辑 |
 | PR | 同仓库分支的创建、标题、正文、状态和目标分支；先同步代码再同步 PR |
 | 评论 | 普通讨论和能定位到当前单行的评审评论，正文支持双向编辑 |
@@ -87,6 +88,8 @@ systemctl list-timers forge-sync.timer
 如果已有**自己控制或信任的代理**，可在 `/etc/forge-sync/network.env` 设置 `HTTPS_PROXY`、`HTTP_PROXY` 和 `NO_PROXY=127.0.0.1,localhost`，权限设为 600。检测到代理后不固定 GitHub IP。普通 HTTPS CONNECT 隧道保持端到端 TLS；不要关闭证书验证，也不要采用让第三方代持 token 的下载镜像。
 
 ## 备份与恢复
+
+仓库去重后要迁移旧发行版，请使用 [Release 合并说明](docs/RELEASE-MERGE.md) 中的 `merge-releases` 命令。它默认预览，使用 `--apply` 执行；导入后的 Release 继续参与正常的两站双向同步。
 
 停止定时器及服务后，备份整个状态目录、配置和两个 token 文件，单独保护这些私有备份。尤其要保存 `pairs.json`、`collaboration/*.json` 以及 Git/LFS 缓存。恢复时先还原状态，再运行 inventory 确认账号和仓库 ID，最后恢复定时器。
 

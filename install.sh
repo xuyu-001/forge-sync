@@ -6,7 +6,7 @@ for command in python3 git curl systemctl; do command -v "$command" >/dev/null; 
 git lfs version >/dev/null
 python3 -c 'import requests'
 install -d -m 755 /usr/local/lib/forge-sync
-install -m 644 settings.py sync.py bidirectional.py collaboration.py run.py github-route.py /usr/local/lib/forge-sync/
+install -m 644 settings.py sync.py bidirectional.py collaboration.py release_merge.py run.py github-route.py /usr/local/lib/forge-sync/
 install -m 755 credential-helper /usr/local/lib/forge-sync/
 install -d -m 700 /etc/forge-sync
 if [ ! -f /etc/forge-sync/config.json ]; then

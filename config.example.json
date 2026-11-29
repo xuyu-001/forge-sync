@@ -1,0 +1,12 @@
+{
+  "github_user": "your-github-user",
+  "gitea_user": "your-gitea-user",
+  "gitea_url": "https://git.example.org",
+  "state_dir": "/var/lib/forge-sync",
+  "auto_discover": false,
+  "include_names": {"gh": [], "gt": []},
+  "exclude_names": {"gh": [], "gt": []},
+  "exclude_ids": {"gh": [], "gt": []},
+  "explicit_pairs": [],
+  "marker_prefix": "forge-sync"
+}

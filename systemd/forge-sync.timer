@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily GitHub and Gitea synchronization
+
+[Timer]
+OnCalendar=*-*-* 03:20:00 Asia/Shanghai
+RandomizedDelaySec=2min
+Persistent=true
+Unit=forge-sync.service
+
+[Install]
+WantedBy=timers.target

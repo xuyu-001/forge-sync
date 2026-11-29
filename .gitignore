@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+config.json
+network.env
+github-token
+gitea-token
+state/
+dist/
+*.bundle
+*.partial

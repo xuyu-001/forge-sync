@@ -1,0 +1,34 @@
+[Unit]
+Description=GitHub and Gitea bidirectional synchronization
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=6h
+StartLimitBurst=3
+
+[Service]
+Type=oneshot
+DynamicUser=yes
+StateDirectory=forge-sync
+StateDirectoryMode=0700
+LoadCredential=github-token:/etc/forge-sync/github-token
+LoadCredential=gitea-token:/etc/forge-sync/gitea-token
+LoadCredential=config.json:/etc/forge-sync/config.json
+Environment=FORGE_SYNC_CONFIG=%d/config.json
+Environment=NO_PROXY=127.0.0.1,localhost
+EnvironmentFile=-/etc/forge-sync/network.env
+UMask=0077
+ExecStartPre=-/usr/bin/python3 /usr/local/lib/forge-sync/github-route.py
+ExecStart=/usr/bin/python3 -u /usr/local/lib/forge-sync/run.py sync
+Restart=on-failure
+RestartSec=20min
+TimeoutStartSec=4h
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target
